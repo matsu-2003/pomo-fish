@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sessionsPerLongBreak: 4,
   autoStart: false,
   reducedMotion: false,
+  bgmEnabled: false,
 };
 
 export const DEFAULT_STATE: TimerState = {

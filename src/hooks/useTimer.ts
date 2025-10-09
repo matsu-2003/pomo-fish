@@ -146,5 +146,6 @@ export function useTimer(
     pauseTimer,
     resetTimer,
     skipToNext,
+    getDuration, // ★この行を追加
   };
 }

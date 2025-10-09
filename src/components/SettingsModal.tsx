@@ -140,6 +140,24 @@ export default function SettingsModal({
               </div>
 
               <div className="flex justify-between items-center">
+                        <label htmlFor="bgmEnabled" className="text-gray-700">
+                        Enable BGM
+                        </label>
+                        <input
+                        id="bgmEnabled"
+                        type="checkbox"
+                        checked={localSettings.bgmEnabled}
+                        onChange={(e) =>
+                            setLocalSettings({
+                            ...localSettings,
+                            bgmEnabled: e.target.checked,
+                            })
+                        }
+                        className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+
+              <div className="flex justify-between items-center">
                 <label htmlFor="autoStart" className="text-gray-700">
                   Auto-start next timer
                 </label>

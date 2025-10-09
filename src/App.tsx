@@ -3,7 +3,7 @@ import Timer from './components/Timer';
 import Controls from './components/Controls';
 import FishCanvas from './components/FishCanvas';
 import SettingsModal from './components/SettingsModal';
-import PrivacyPolicyModal from './components/PrivacyPolicyModal'; // プライバシーモーダルをインポート
+import PrivacyPolicyModal from './components/PrivacyPolicyModal';
 import FishFeedback from './components/FishFeedback';
 import { useTimer } from './hooks/useTimer';
 import { useFish } from './hooks/useFish';
@@ -21,7 +21,7 @@ import {
 function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings());
   const [showSettings, setShowSettings] = useState(false);
-  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false); // プライバシーモーダルの表示状態
+  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
 
   const { fishes, showFeedback, addFish } = useFish(loadFishCount());
 
@@ -29,7 +29,8 @@ function App() {
   const [isBgmOn, setIsBgmOn] = useState(!bgmControls.isBGMPaused());
   const [hasInteracted, setHasInteracted] = useState(false);
 
-  const { state, startTimer, pauseTimer, resetTimer, skipToNext } = useTimer(
+  // useTimerからgetDurationを受け取るように変更
+  const { state, startTimer, pauseTimer, resetTimer, skipToNext, getDuration } = useTimer(
     loadState(),
     settings,
     addFish
@@ -57,6 +58,13 @@ function App() {
   };
 
   const handleSaveSettings = (newSettings: Settings) => {
+    if (!settings.bgmEnabled && newSettings.bgmEnabled) {
+      bgmControls.playBGM();
+      setIsBgmOn(true);
+    } else if (settings.bgmEnabled && !newSettings.bgmEnabled) {
+      bgmControls.pauseBGM();
+      setIsBgmOn(false);
+    }
     setSettings(newSettings);
     saveSettings(newSettings);
   };
@@ -73,7 +81,7 @@ function App() {
       if (state.isRunning) {
         pauseTimer();
       } else {
-        handleStartTimer();
+        startTimer();
       }
     } else if (e.code === 'KeyR') {
       e.preventDefault();
@@ -93,6 +101,9 @@ function App() {
   const isAnimating =
     state.isRunning &&
     (state.currentMode === 'shortBreak' || state.currentMode === 'longBreak');
+  
+  // 現在のタイマーモードの合計時間を計算
+  const totalTimeSec = getDuration(state.currentMode === 'idle' ? 'focus' : state.currentMode);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-100 via-blue-50 to-cyan-50 flex items-center justify-center relative overflow-hidden p-4">
@@ -120,6 +131,23 @@ function App() {
         </button>
       </div>
 
+      {settings.bgmEnabled && (
+        <div className="absolute top-4 right-4 z-20">
+            <button
+            onClick={toggleBgm}
+            className="p-3 ..."
+            aria-label={isBgmOn ? 'Mute BGM' : 'Unmute BGM'}
+            >
+            {/* ★アイコンの表示を元に戻した */}
+            {isBgmOn ? (
+                <Volume2 className="w-5 h-5 text-gray-700" />
+            ) : (
+                <VolumeX className="w-5 h-5 text-gray-700" />
+            )}
+            </button>
+        </div>
+      )}
+
       <FishCanvas
         fishes={fishes}
         isAnimating={isAnimating}
@@ -138,12 +166,13 @@ function App() {
 
         <Timer
           timeLeftSec={state.timeLeftSec}
+          totalTimeSec={totalTimeSec}
           currentMode={state.currentMode}
         />
 
         <Controls
           isRunning={state.isRunning}
-          onStart={handleStartTimer}
+          onStart={startTimer}
           onPause={pauseTimer}
           onReset={resetTimer}
           onSkip={skipToNext}
@@ -162,7 +191,7 @@ function App() {
           </div>
         </div>
       </div>
-      
+
       <footer className="absolute bottom-4 text-center w-full z-20">
         <button
           onClick={() => setShowPrivacyPolicy(true)}

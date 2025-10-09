@@ -7,6 +7,7 @@ export interface Settings {
   sessionsPerLongBreak: number;
   autoStart: boolean;
   reducedMotion: boolean;
+  bgmEnabled: boolean;
 }
 
 export interface TimerState {
